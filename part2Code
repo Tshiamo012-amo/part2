@@ -1,0 +1,79 @@
+import org.json.JSONObject;
+
+public class Message {
+    private static int totalMessages = 0;
+
+    private String messageID;
+    private int messageNumber;
+    private String recipientCell;
+    private String messageContent;
+    private String messageHash;
+    private String status; // "Sent", "Stored", "Discarded"
+
+    public Message(String recipientCell, String messageContent) {
+        this.messageNumber = ++totalMessages;
+        this.recipientCell = recipientCell != null ? recipientCell : "";
+        this.messageContent = messageContent != null ? messageContent : "";
+        this.messageID = generateMessageID();
+        this.messageHash = createMessageHash();
+        this.status = "Stored";
+    }
+
+    // Check if message is valid
+    public boolean checkMessage() {
+        return messageContent != null &&
+               !messageContent.trim().isEmpty() &&
+               messageContent.length() <= 250;
+    }
+
+    // Validate recipient cell (SA format)
+    public boolean isValidRecipientCell() {
+        return recipientCell != null && recipientCell.matches("\\+27\\d{9}");
+    }
+
+    public String checkRecipientCell() {
+        return isValidRecipientCell()
+                ? "Cell phone number successfully captured"
+                : "Cell phone number is incorrectly formatted";
+    }
+
+    // Create message hash
+    public String createMessageHash() {
+        if (messageContent == null || messageContent.trim().isEmpty()) {
+            return messageID.substring(0, 2) + ":" + messageNumber + ":EMPTY";
+        }
+
+        String[] words = messageContent.trim().split("\\s+");
+        String firstWord = words[0];
+        String lastWord = words.length > 1 ? words[words.length - 1] : firstWord;
+
+        return (messageID.substring(0, 2) + ":" + messageNumber + ":" +
+                firstWord + lastWord).toUpperCase();
+    }
+
+    // Send message
+    public String sendMessage() {
+        this.status = "Sent";
+        return "Message successfully sent";
+    }
+
+    // Print message
+    public String printMessage() {
+        return "MessageID: " + messageID +
+               "\nMessage Hash: " + messageHash +
+               "\nRecipient: " + recipientCell +
+               "\nMessage: " + messageContent +
+               "\nStatus: " + status;
+    }
+
+    public static int returnTotalMessages() {
+        return totalMessages;
+    }
+
+    // Generate random 10-digit ID
+    private String generateMessageID() {
+        long number = (long)(Math.random() * 9000000000L) + 1000000000L;
+        return String.valueOf(number);
+    }
+
+    // Store
